@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WedgeClock — App Mockup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #1a1a2e;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #eee;
+    padding: 30px 20px 50px;
+  }
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #aaa;
+    margin-bottom: 40px;
+  }
+
+  .stages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    justify-content: center;
+  }
+
+  .stage { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+  .stage-label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: #aaa;
+    text-transform: uppercase;
+  }
+
+  /* Phone shell */
+  .phone {
+    width: 180px;
+    height: 360px;
+    background: #111;
+    border-radius: 28px;
+    border: 3px solid #444;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+  }
+  .phone::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 22px;
+    background: #111;
+    border-radius: 0 0 14px 14px;
+    z-index: 10;
+  }
+
+  /* Camera feed background — simulated green/fairway gradient */
+  .screen {
+    width: 100%; height: 100%;
+    background: linear-gradient(180deg, #2d5a1b 0%, #3a7a22 40%, #4a9a2a 70%, #5bb030 100%);
+    position: relative;
+  }
+
+  /* Top label area */
+  .clock-label {
+    position: absolute;
+    top: 36px;
+    left: 0; right: 0;
+    text-align: center;
+    z-index: 5;
+  }
+  .clock-label .position {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 4px #000, -1px -1px 4px #000;
+    line-height: 1.1;
+  }
+  .clock-label .angle {
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    color: #eee;
+    margin-top: 2px;
+    text-shadow: 1px 1px 3px #000;
+  }
+  .white { color: #fff; }
+  .green { color: #4eff72; }
+  .dim   { opacity: 0.5; }
+
+  /* Bottom buttons */
+  .buttons {
+    position: absolute;
+    bottom: 14px;
+    left: 0; right: 0;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 10px;
+    z-index: 5;
+  }
+  .btn {
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(4px);
+    border-radius: 8px;
+    padding: 5px 8px;
+    font-size: 9px;
+    font-weight: 600;
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.3);
+  }
+
+  /* Golfer silhouette + skeleton */
+  .golfer-svg {
+    position: absolute;
+    bottom: 38px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+</style>
+</head>
+<body>
+
+<h1>⛳ WedgeClock</h1>
+<p class="subtitle">Live backswing arm-position detector — what you see on screen at each stage</p>
+
+<div class="stages">
+
+  <!-- ADDRESS -->
+  <div class="stage">
+    <div class="phone">
+      <div class="screen">
+        <div class="clock-label">
+          <div class="position white">ADDRESS</div>
+          <div class="angle">3°</div>
+        </div>
+        <svg class="golfer-svg" width="120" height="210" viewBox="0 0 120 210">
+          <!-- Body silhouette -->
+          <g opacity="0.35" fill="#000">
+            <!-- legs -->
+            <rect x="48" y="155" width="11" height="50" rx="5"/>
+            <rect x="61" y="155" width="11" height="50" rx="5"/>
+            <!-- torso -->
+            <rect x="44" y="100" width="32" height="58" rx="8"/>
+            <!-- head -->
+            <ellipse cx="60" cy="88" rx="14" ry="16"/>
+          </g>
+          <!-- Lead arm skeleton: shoulder→elbow→wrist (address = arm down) -->
+          <!-- shoulder at ~(38,108), elbow at ~(35,135), wrist at ~(33,162) -->
+          <line x1="38" y1="108" x2="35" y2="135" stroke="#FFD700" stroke-width="4" stroke-linecap="round"/>
+          <line x1="35" y1="135" x2="33" y2="162" stroke="#FFD700" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="38" cy="108" r="5" fill="#FFD700"/>
+          <circle cx="35" cy="135" r="5" fill="#FFD700"/>
+          <circle cx="33" cy="162" r="5" fill="#FFD700"/>
+          <!-- club line -->
+          <line x1="33" y1="162" x2="28" y2="205" stroke="#bbb" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="buttons">
+          <div class="btn">Calibrate</div>
+          <div class="btn">Right-Handed</div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-label">Setup / Address</div>
+  </div>
+
+  <!-- 7 O'CLOCK -->
+  <div class="stage">
+    <div class="phone">
+      <div class="screen">
+        <div class="clock-label">
+          <div class="position white">7 O'CLOCK</div>
+          <div class="angle">55°</div>
+        </div>
+        <svg class="golfer-svg" width="120" height="210" viewBox="0 0 120 210">
+          <g opacity="0.35" fill="#000">
+            <rect x="48" y="155" width="11" height="50" rx="5"/>
+            <rect x="61" y="155" width="11" height="50" rx="5"/>
+            <rect x="44" y="100" width="32" height="58" rx="8"/>
+            <ellipse cx="60" cy="88" rx="14" ry="16"/>
+          </g>
+          <!-- Lead arm ~55° from vertical — arm angled up-right -->
+          <!-- shoulder at (38,108), arm going up and right 55° -->
+          <line x1="38" y1="108" x2="58" y2="136" stroke="#FFD700" stroke-width="4" stroke-linecap="round"/>
+          <line x1="58" y1="136" x2="75" y2="160" stroke="#FFD700" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="38" cy="108" r="5" fill="#FFD700"/>
+          <circle cx="58" cy="136" r="5" fill="#FFD700"/>
+          <circle cx="75" cy="160" r="5" fill="#FFD700"/>
+          <line x1="75" y1="160" x2="90" y2="195" stroke="#bbb" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="buttons">
+          <div class="btn">Calibrate</div>
+          <div class="btn">Right-Handed</div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-label">Early takeaway</div>
+  </div>
+
+  <!-- 8 O'CLOCK (target, green) -->
+  <div class="stage">
+    <div class="phone">
+      <div class="screen">
+        <div class="clock-label">
+          <div class="position green">8 O'CLOCK</div>
+          <div class="angle">77°</div>
+        </div>
+        <svg class="golfer-svg" width="120" height="210" viewBox="0 0 120 210">
+          <g opacity="0.35" fill="#000">
+            <rect x="48" y="155" width="11" height="50" rx="5"/>
+            <rect x="61" y="155" width="11" height="50" rx="5"/>
+            <rect x="44" y="100" width="32" height="58" rx="8"/>
+            <ellipse cx="60" cy="88" rx="14" ry="16"/>
+          </g>
+          <!-- ~77° — arm nearly horizontal pointing right-up -->
+          <line x1="38" y1="108" x2="70" y2="118" stroke="#4eff72" stroke-width="4" stroke-linecap="round"/>
+          <line x1="70" y1="118" x2="98" y2="125" stroke="#4eff72" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="38" cy="108" r="5" fill="#4eff72"/>
+          <circle cx="70" cy="118" r="5" fill="#4eff72"/>
+          <circle cx="98" cy="125" r="5" fill="#4eff72"/>
+          <line x1="98" y1="125" x2="110" y2="150" stroke="#bbb" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="buttons">
+          <div class="btn">Calibrate</div>
+          <div class="btn">Right-Handed</div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-label">✅ Target window</div>
+  </div>
+
+  <!-- 9 O'CLOCK (target, green) -->
+  <div class="stage">
+    <div class="phone">
+      <div class="screen">
+        <div class="clock-label">
+          <div class="position green">9 O'CLOCK</div>
+          <div class="angle">95°</div>
+        </div>
+        <svg class="golfer-svg" width="120" height="210" viewBox="0 0 120 210">
+          <g opacity="0.35" fill="#000">
+            <rect x="48" y="155" width="11" height="50" rx="5"/>
+            <rect x="61" y="155" width="11" height="50" rx="5"/>
+            <rect x="44" y="100" width="32" height="58" rx="8"/>
+            <ellipse cx="60" cy="88" rx="14" ry="16"/>
+          </g>
+          <!-- ~95° — arm fully horizontal, wrist level with or slightly above shoulder -->
+          <line x1="38" y1="108" x2="72" y2="105" stroke="#4eff72" stroke-width="4" stroke-linecap="round"/>
+          <line x1="72" y1="105" x2="104" y2="100" stroke="#4eff72" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="38" cy="108" r="5" fill="#4eff72"/>
+          <circle cx="72" cy="105" r="5" fill="#4eff72"/>
+          <circle cx="104" cy="100" r="5" fill="#4eff72"/>
+          <line x1="104" y1="100" x2="112" y2="118" stroke="#bbb" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="buttons">
+          <div class="btn">Calibrate</div>
+          <div class="btn">Right-Handed</div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-label">✅ Target window</div>
+  </div>
+
+  <!-- 10 O'CLOCK -->
+  <div class="stage">
+    <div class="phone">
+      <div class="screen">
+        <div class="clock-label">
+          <div class="position white">10 O'CLOCK</div>
+          <div class="angle">117°</div>
+        </div>
+        <svg class="golfer-svg" width="120" height="210" viewBox="0 0 120 210">
+          <g opacity="0.35" fill="#000">
+            <rect x="48" y="155" width="11" height="50" rx="5"/>
+            <rect x="61" y="155" width="11" height="50" rx="5"/>
+            <rect x="44" y="100" width="32" height="58" rx="8"/>
+            <ellipse cx="60" cy="88" rx="14" ry="16"/>
+          </g>
+          <!-- ~117° — arm above horizontal, wrist above shoulder level -->
+          <line x1="38" y1="108" x2="64" y2="88" stroke="#FFD700" stroke-width="4" stroke-linecap="round"/>
+          <line x1="64" y1="88" x2="88" y2="68" stroke="#FFD700" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="38" cy="108" r="5" fill="#FFD700"/>
+          <circle cx="64" cy="88" r="5" fill="#FFD700"/>
+          <circle cx="88" cy="68" r="5" fill="#FFD700"/>
+          <line x1="88" y1="68" x2="98" y2="50" stroke="#bbb" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div class="buttons">
+          <div class="btn">Calibrate</div>
+          <div class="btn">Right-Handed</div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-label">Full backswing</div>
+  </div>
+
+  <!-- PAST 10 / Low confidence -->
+  <div class="stage">
+    <div class="phone">
+      <div class="screen">
+        <div class="clock-label">
+          <div class="position white dim">10 O'CLOCK</div>
+          <div class="angle dim">117°</div>
+        </div>
+        <svg class="golfer-svg" width="120" height="210" viewBox="0 0 120 210">
+          <g opacity="0.35" fill="#000">
+            <rect x="48" y="155" width="11" height="50" rx="5"/>
+            <rect x="61" y="155" width="11" height="50" rx="5"/>
+            <rect x="44" y="100" width="32" height="58" rx="8"/>
+            <ellipse cx="60" cy="88" rx="14" ry="16"/>
+          </g>
+          <!-- No skeleton (low confidence — Vision lost the arm at top) -->
+          <!-- faint question-mark style indicator -->
+          <text x="60" y="90" text-anchor="middle" fill="rgba(255,255,255,0.3)" font-size="28">?</text>
+        </svg>
+        <div class="buttons">
+          <div class="btn">Calibrate</div>
+          <div class="btn">Right-Handed</div>
+        </div>
+      </div>
+    </div>
+    <div class="stage-label">Arm hidden — held</div>
+  </div>
+
+</div>
+
+<!-- Legend -->
+<div style="max-width:780px;margin:44px auto 0;background:rgba(255,255,255,0.06);border-radius:16px;padding:24px 28px;">
+  <h2 style="font-size:16px;margin-bottom:16px;color:#ddd;letter-spacing:1px;">HOW IT WORKS</h2>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 30px;font-size:13px;line-height:1.6;color:#bbb;">
+    <div>📷 <strong style="color:#eee;">Back camera</strong> captures you at 60fps from a phone propped on a stand.</div>
+    <div>🦴 <strong style="color:#eee;">Yellow skeleton</strong> appears when Vision is confident (≥0.5). Tracks shoulder → elbow → wrist.</div>
+    <div>🎯 <strong style="color:#4eff72;">Green label</strong> = you're in the 8–9 o'clock target window.</div>
+    <div>⚪ <strong style="color:#eee;">White label</strong> = outside target window but still tracking.</div>
+    <div>👻 <strong style="color:#aaa;">Dimmed label (50%)</strong> = confidence dropped below 0.3 — holds last reading until arm reappears.</div>
+    <div>📐 <strong style="color:#eee;">Angle readout</strong> shows raw calibrated degrees below the clock label.</div>
+    <div>🔧 <strong style="color:#eee;">Calibrate</strong> — tap while at address to zero out your personal setup angle.</div>
+    <div>🤚 <strong style="color:#eee;">Right/Left-Handed</strong> toggle switches which arm is tracked as the lead arm.</div>
+  </div>
+
+  <div style="margin-top:20px;border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
+    <h3 style="font-size:13px;color:#ddd;margin-bottom:10px;letter-spacing:1px;">CLOCK POSITION THRESHOLDS (degrees from vertical)</h3>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11px;font-family:monospace;">
+      <span style="background:#333;padding:4px 10px;border-radius:6px;">ADDRESS  0–40°</span>
+      <span style="background:#333;padding:4px 10px;border-radius:6px;">7 O'CLOCK  40–70°</span>
+      <span style="background:#2d5a2d;padding:4px 10px;border-radius:6px;color:#4eff72;">8 O'CLOCK  70–85° ✅</span>
+      <span style="background:#2d5a2d;padding:4px 10px;border-radius:6px;color:#4eff72;">9 O'CLOCK  85–105° ✅</span>
+      <span style="background:#333;padding:4px 10px;border-radius:6px;">10 O'CLOCK  105–130°</span>
+      <span style="background:#333;padding:4px 10px;border-radius:6px;">PAST 10  &gt;130°</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
