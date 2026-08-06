@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Golf Swing Clock Analyzer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #0f1a0f;
+      color: #e8f5e9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      background: linear-gradient(135deg, #1b5e20, #2e7d32);
+      padding: 20px 16px 16px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      color: #a5d6a7;
+      margin-top: 4px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 480px;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Upload zone */
+    .upload-zone {
+      border: 2px dashed #4caf50;
+      border-radius: 16px;
+      padding: 32px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+      background: rgba(76, 175, 80, 0.05);
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.drag-over {
+      background: rgba(76, 175, 80, 0.12);
+      border-color: #81c784;
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    .upload-zone h2 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .upload-zone p {
+      font-size: 0.82rem;
+      color: #a5d6a7;
+    }
+
+    .btn-camera {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 10px 20px;
+      background: #2e7d32;
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-camera:hover { background: #388e3c; }
+
+    /* Preview */
+    #preview-area {
+      display: none;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #preview-area img {
+      width: 100%;
+      display: block;
+      max-height: 360px;
+      object-fit: cover;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 10px;
+      padding: 12px;
+      background: rgba(0,0,0,0.5);
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn:active { opacity: 0.8; }
+
+    .btn-analyze {
+      background: #4caf50;
+      color: #fff;
+    }
+
+    .btn-reset {
+      background: rgba(255,255,255,0.12);
+      color: #e8f5e9;
+    }
+
+    /* Loading */
+    #loading {
+      display: none;
+      text-align: center;
+      padding: 32px 16px;
+    }
+
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid rgba(76,175,80,0.2);
+      border-top-color: #4caf50;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Result */
+    #result-area {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Clock graphic */
+    .clock-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .clock-face {
+      position: relative;
+      width: 220px;
+      height: 220px;
+    }
+
+    .clock-face svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .clock-label-big {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #81c784;
+      line-height: 1;
+    }
+
+    .clock-sublabel {
+      font-size: 0.9rem;
+      color: #a5d6a7;
+      text-align: center;
+    }
+
+    /* Info cards */
+    .card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid rgba(76,175,80,0.15);
+    }
+
+    .card-title {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #81c784;
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      line-height: 1.5;
+      color: #c8e6c9;
+    }
+
+    .confidence-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    .confidence-high { background: rgba(76,175,80,0.25); color: #81c784; }
+    .confidence-medium { background: rgba(255,193,7,0.2); color: #ffd54f; }
+    .confidence-low { background: rgba(244,67,54,0.2); color: #ef9a9a; }
+
+    .btn-again {
+      width: 100%;
+      padding: 14px;
+      background: #2e7d32;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-again:hover { background: #388e3c; }
+
+    /* Error */
+    .error-box {
+      background: rgba(244,67,54,0.12);
+      border: 1px solid rgba(244,67,54,0.3);
+      border-radius: 12px;
+      padding: 16px;
+      color: #ef9a9a;
+      font-size: 0.9rem;
+    }
+
+    /* Clock reference */
+    .clock-reference {
+      background: rgba(255,255,255,0.04);
+      border-radius: 14px;
+      padding: 16px;
+      border: 1px solid rgba(76,175,80,0.1);
+    }
+
+    .clock-reference h3 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #81c784;
+      margin-bottom: 12px;
+    }
+
+    .clock-ref-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .clock-ref-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: #a5d6a7;
+    }
+
+    .clock-ref-time {
+      font-weight: 700;
+      color: #81c784;
+      min-width: 38px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⛳ Swing Clock Analyzer</h1>
+    <p>Upload a photo of your backswing to get your clock position</p>
+  </header>
+
+  <div class="container">
+
+    <!-- Upload zone -->
+    <div class="upload-zone" id="upload-zone">
+      <input type="file" id="file-input" accept="image/*" capture="environment">
+      <div class="upload-icon">📸</div>
+      <h2>Upload your swing photo</h2>
+      <p>Tap to choose a photo or use camera</p>
+      <label class="btn-camera" for="file-input">
+        📷 Take / Choose Photo
+      </label>
+    </div>
+
+    <!-- Preview -->
+    <div id="preview-area">
+      <img id="preview-img" src="" alt="Swing preview">
+      <div class="preview-actions">
+        <button class="btn btn-analyze" id="analyze-btn">Analyze Swing</button>
+        <button class="btn btn-reset" id="reset-btn">Choose Another</button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading">
+      <div class="spinner"></div>
+      <p>Analyzing your swing...</p>
+    </div>
+
+    <!-- Result -->
+    <div id="result-area">
+      <div class="clock-wrapper">
+        <div class="clock-face">
+          <svg id="clock-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+            <!-- Background circle -->
+            <circle cx="110" cy="110" r="105" fill="#1a2d1a" stroke="#2e7d32" stroke-width="2"/>
+            <!-- Hour markers -->
+            <g id="hour-markers"></g>
+            <!-- Hand -->
+            <line id="clock-hand" x1="110" y1="110" x2="110" y2="20"
+                  stroke="#4caf50" stroke-width="5" stroke-linecap="round"/>
+            <!-- Center dot -->
+            <circle cx="110" cy="110" r="6" fill="#81c784"/>
+            <!-- Labels -->
+            <text x="110" y="18" text-anchor="middle" fill="#a5d6a7" font-size="12" font-family="sans-serif">12</text>
+            <text x="200" y="114" text-anchor="middle" fill="#a5d6a7" font-size="12" font-family="sans-serif">3</text>
+            <text x="110" y="210" text-anchor="middle" fill="#a5d6a7" font-size="12" font-family="sans-serif">6</text>
+            <text x="20" y="114" text-anchor="middle" fill="#a5d6a7" font-size="12" font-family="sans-serif">9</text>
+          </svg>
+        </div>
+        <div class="clock-label-big" id="clock-position-label">—</div>
+        <div class="clock-sublabel" id="clock-sublabel"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Swing Analysis</div>
+        <p id="result-description"></p>
+        <span class="confidence-badge" id="confidence-badge"></span>
+      </div>
+
+      <div class="card" id="lead-arm-card">
+        <div class="card-title">Lead Arm</div>
+        <p id="lead-arm-description"></p>
+      </div>
+
+      <div class="card" id="tip-card">
+        <div class="card-title">Coaching Tip</div>
+        <p id="coaching-tip"></p>
+      </div>
+
+      <div class="card" id="notes-card" style="display:none">
+        <div class="card-title">Notes</div>
+        <p id="swing-notes"></p>
+      </div>
+
+      <button class="btn-again" id="analyze-again-btn">Analyze Another Swing</button>
+    </div>
+
+    <!-- Clock reference -->
+    <div class="clock-reference">
+      <h3>Clock Method Reference</h3>
+      <div class="clock-ref-list">
+        <div class="clock-ref-item"><span class="clock-ref-time">6:00</span><span>Address position</span></div>
+        <div class="clock-ref-item"><span class="clock-ref-time">7–8</span><span>Short chip swing</span></div>
+        <div class="clock-ref-item"><span class="clock-ref-time">9:00</span><span>Half swing — arm parallel to ground</span></div>
+        <div class="clock-ref-item"><span class="clock-ref-time">9:30</span><span>Between half and three-quarter</span></div>
+        <div class="clock-ref-item"><span class="clock-ref-time">10:00</span><span>Three-quarter swing</span></div>
+        <div class="clock-ref-item"><span class="clock-ref-time">12:00</span><span>Full swing</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const fileInput = document.getElementById('file-input');
+    const uploadZone = document.getElementById('upload-zone');
+    const previewArea = document.getElementById('preview-area');
+    const previewImg = document.getElementById('preview-img');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const resetBtn = document.getElementById('reset-btn');
+    const loading = document.getElementById('loading');
+    const resultArea = document.getElementById('result-area');
+    const analyzeAgainBtn = document.getElementById('analyze-again-btn');
+
+    let selectedFile = null;
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      selectedFile = file;
+
+      const url = URL.createObjectURL(file);
+      previewImg.src = url;
+      uploadZone.style.display = 'none';
+      previewArea.style.display = 'block';
+      resultArea.style.display = 'none';
+    });
+
+    // Drag and drop on desktop
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.classList.remove('drag-over');
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        selectedFile = file;
+        previewImg.src = URL.createObjectURL(file);
+        uploadZone.style.display = 'none';
+        previewArea.style.display = 'block';
+        resultArea.style.display = 'none';
+      }
+    });
+
+    resetBtn.addEventListener('click', resetUI);
+    analyzeAgainBtn.addEventListener('click', resetUI);
+
+    function resetUI() {
+      selectedFile = null;
+      fileInput.value = '';
+      previewImg.src = '';
+      uploadZone.style.display = 'block';
+      previewArea.style.display = 'none';
+      resultArea.style.display = 'none';
+      loading.style.display = 'none';
+    }
+
+    analyzeBtn.addEventListener('click', async () => {
+      if (!selectedFile) return;
+
+      previewArea.style.display = 'none';
+      loading.style.display = 'block';
+
+      const formData = new FormData();
+      formData.append('image', selectedFile);
+
+      try {
+        const resp = await fetch('/analyze', { method: 'POST', body: formData });
+        const data = await resp.json();
+
+        loading.style.display = 'none';
+
+        if (data.error) {
+          showError(data.error);
+          previewArea.style.display = 'block';
+          return;
+        }
+
+        showResult(data);
+      } catch (err) {
+        loading.style.display = 'none';
+        showError('Network error — please try again.');
+        previewArea.style.display = 'block';
+      }
+    });
+
+    function clockPositionToDegrees(pos) {
+      if (!pos || pos === 'unknown') return 180; // point down at 6
+      const map = {
+        '6:00': 180, '7:00': 210, '7:30': 225,
+        '8:00': 240, '8:30': 255, '9:00': 270,
+        '9:30': 285, '10:00': 300, '10:30': 315,
+        '11:00': 330, '12:00': 0,
+      };
+      return map[pos] !== undefined ? map[pos] : 180;
+    }
+
+    function updateClockHand(degrees) {
+      // SVG: 0 degrees = 12 o'clock pointing up (y decreasing)
+      // We want: 0deg = 12:00 (hand up), 90deg = 3:00 (hand right), etc.
+      const rad = (degrees - 90) * Math.PI / 180;
+      const cx = 110, cy = 110, len = 85;
+      const x2 = cx + len * Math.cos(rad);
+      const y2 = cy + len * Math.sin(rad);
+      const hand = document.getElementById('clock-hand');
+      hand.setAttribute('x2', x2.toFixed(1));
+      hand.setAttribute('y2', y2.toFixed(1));
+    }
+
+    function showResult(data) {
+      const pos = data.clock_position || 'unknown';
+      document.getElementById('clock-position-label').textContent = pos === 'unknown' ? '?' : pos;
+      document.getElementById('clock-sublabel').textContent = data.clock_label || '';
+      document.getElementById('result-description').textContent = data.clock_description || '';
+      document.getElementById('lead-arm-description').textContent = data.lead_arm_description || '';
+      document.getElementById('coaching-tip').textContent = data.coaching_tip || '';
+
+      const notes = data.notes;
+      if (notes) {
+        document.getElementById('swing-notes').textContent = notes;
+        document.getElementById('notes-card').style.display = 'block';
+      } else {
+        document.getElementById('notes-card').style.display = 'none';
+      }
+
+      const badge = document.getElementById('confidence-badge');
+      const conf = (data.confidence || 'low').toLowerCase();
+      badge.textContent = `Confidence: ${conf}`;
+      badge.className = `confidence-badge confidence-${conf}`;
+
+      updateClockHand(clockPositionToDegrees(pos));
+
+      resultArea.style.display = 'flex';
+      resultArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function showError(msg) {
+      const existing = document.querySelector('.error-box');
+      if (existing) existing.remove();
+      const box = document.createElement('div');
+      box.className = 'error-box';
+      box.textContent = '⚠️ ' + msg;
+      previewArea.insertAdjacentElement('afterend', box);
+      setTimeout(() => box.remove(), 6000);
+    }
+  </script>
+</body>
+</html>
